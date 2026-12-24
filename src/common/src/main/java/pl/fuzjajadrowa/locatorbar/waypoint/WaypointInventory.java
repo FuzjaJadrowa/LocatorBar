@@ -30,6 +30,7 @@ import java.util.function.Predicate;
 
 public final class WaypointInventory {
     private static final int MAX_RECURSION_DEPTH = 6;
+    public static final int MIGRATION_INTERVAL_TICKS = 100;
     private static volatile BiConsumer<ItemStack, Consumer<ItemStack>> platformContainerReader;
     private static volatile BiPredicate<ItemStack, Predicate<ItemStack>> platformContainerUpdater;
 

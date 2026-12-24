@@ -38,6 +38,7 @@ public final class LocatorBarForgeNetworking {
     );
 
     private static int locatorUpdateTick;
+    private static int waypointMigrationTick;
 
     private LocatorBarForgeNetworking() {
     }
@@ -194,6 +195,14 @@ public final class LocatorBarForgeNetworking {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
+        waypointMigrationTick++;
+        if (waypointMigrationTick >= WaypointInventory.MIGRATION_INTERVAL_TICKS) {
+            waypointMigrationTick = 0;
+            for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+                WaypointInventory.migrate(player);
+            }
+        }
+
         locatorUpdateTick++;
         if (locatorUpdateTick < PlayerLocatorBroadcaster.UPDATE_INTERVAL_TICKS) {
             return;
@@ -201,10 +210,6 @@ public final class LocatorBarForgeNetworking {
         locatorUpdateTick = 0;
 
         List<ServerPlayer> players = event.getServer().getPlayerList().getPlayers();
-        for (ServerPlayer player : players) {
-            WaypointInventory.migrate(player);
-        }
-
         var settings = LocatorBarServerConfig.get();
         if (settings != null && settings.playerMarkerType() == PlayerMarkerType.OFF) {
             return;

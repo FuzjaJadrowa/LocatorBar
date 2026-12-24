@@ -21,6 +21,7 @@ import java.util.List;
 
 public final class LocatorBarNeoForgeNetworking {
     private static int locatorUpdateTick;
+    private static int waypointMigrationTick;
 
     private LocatorBarNeoForgeNetworking() {
     }
@@ -53,6 +54,14 @@ public final class LocatorBarNeoForgeNetworking {
     }
 
     public static void onServerTick(ServerTickEvent.Post event) {
+        waypointMigrationTick++;
+        if (waypointMigrationTick >= WaypointInventory.MIGRATION_INTERVAL_TICKS) {
+            waypointMigrationTick = 0;
+            for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+                WaypointInventory.migrate(player);
+            }
+        }
+
         locatorUpdateTick++;
         if (locatorUpdateTick < PlayerLocatorBroadcaster.UPDATE_INTERVAL_TICKS) {
             return;
@@ -60,10 +69,6 @@ public final class LocatorBarNeoForgeNetworking {
         locatorUpdateTick = 0;
 
         List<ServerPlayer> players = event.getServer().getPlayerList().getPlayers();
-        for (ServerPlayer player : players) {
-            WaypointInventory.migrate(player);
-        }
-
         var settings = LocatorBarServerConfig.get();
         if (settings != null && settings.playerMarkerType() == PlayerMarkerType.OFF) {
             return;

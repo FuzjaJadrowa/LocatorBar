@@ -16,8 +16,10 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class ClientWaypointInventory {
+    private static final int INVENTORY_REFRESH_INTERVAL_TICKS = 5;
     private static Player owner;
     private static Object level;
+    private static int ticksUntilRefresh;
     private static List<CompassWaypoint> waypoints = List.of();
     private static boolean recoveryCompass;
     private static GlobalPos recoveryCompassTarget;
@@ -30,6 +32,7 @@ public final class ClientWaypointInventory {
         if (player == null) {
             owner = null;
             level = null;
+            ticksUntilRefresh = 0;
             waypoints = List.of();
             recoveryCompass = false;
             recoveryCompassTarget = null;
@@ -37,8 +40,17 @@ public final class ClientWaypointInventory {
             unlinkedIds.clear();
             return;
         }
+        if (owner == player && level == player.level() && ticksUntilRefresh > 0) {
+            ticksUntilRefresh--;
+            return;
+        }
+        refreshNow(player);
+    }
+
+    private static void refreshNow(Player player) {
         owner = player;
         level = player.level();
+        ticksUntilRefresh = INVENTORY_REFRESH_INTERVAL_TICKS - 1;
         recoveryCompass = false;
         recoveryCompassTarget = null;
         recoveryCompassTargetLookupSupported = false;
@@ -95,6 +107,9 @@ public final class ClientWaypointInventory {
     public static void onLodestoneLinked(UUID waypointId) {
         if (waypointId != null) {
             unlinkedIds.remove(waypointId);
+            if (owner != null) {
+                refreshNow(owner);
+            }
         }
     }
 

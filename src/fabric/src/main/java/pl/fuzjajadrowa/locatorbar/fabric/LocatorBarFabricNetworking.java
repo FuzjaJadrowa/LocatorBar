@@ -26,6 +26,7 @@ import java.util.List;
 
 public final class LocatorBarFabricNetworking {
     private static int locatorUpdateTick;
+    private static int waypointMigrationTick;
     private static MinecraftServer currentServer;
 
     private LocatorBarFabricNetworking() {
@@ -66,6 +67,14 @@ public final class LocatorBarFabricNetworking {
             }
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            waypointMigrationTick++;
+            if (waypointMigrationTick >= WaypointInventory.MIGRATION_INTERVAL_TICKS) {
+                waypointMigrationTick = 0;
+                for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                    WaypointInventory.migrate(player);
+                }
+            }
+
             locatorUpdateTick++;
             if (locatorUpdateTick < PlayerLocatorBroadcaster.UPDATE_INTERVAL_TICKS) {
                 return;
@@ -73,10 +82,6 @@ public final class LocatorBarFabricNetworking {
             locatorUpdateTick = 0;
 
             List<ServerPlayer> players = server.getPlayerList().getPlayers();
-            for (ServerPlayer player : players) {
-                WaypointInventory.migrate(player);
-            }
-
             var settings = LocatorBarServerConfig.get();
             if (settings != null && settings.playerMarkerType() == PlayerMarkerType.OFF) {
                 return;
