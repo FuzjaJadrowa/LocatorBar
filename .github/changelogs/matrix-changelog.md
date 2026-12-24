@@ -3,7 +3,7 @@
 - Added vertical pitch direction arrows to player markers on the locator bar.
 - Added waypoint support for compasses stored inside other inventory containers (such as shulker boxes and modded containers/backpacks).
 - Added tooltip to server-controlled options in the client config screen.
-- [1.21.11, 26.1.2, 26.3] Added support for vanilla waypoints on the locator bar.
+- [1.21.11, 26.1.2, 26.4] Added support for vanilla waypoints on the locator bar.
 ## Changed
 - Changed classic locator bar view angle from 90° to 120° to match vanilla behavior.
 - Changed project license from GPL-3.0 to PIF-1.0.

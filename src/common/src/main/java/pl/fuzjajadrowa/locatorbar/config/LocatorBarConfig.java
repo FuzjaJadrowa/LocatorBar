@@ -75,6 +75,7 @@ public final class LocatorBarConfig {
         data.maxVisiblePlayers = clampInt(data.maxVisiblePlayers, 1, 64);
         data.waypointsScale = clamp(data.waypointsScale, 0.5F, 2.0F);
         data.maxVisibleWaypoints = clampInt(data.maxVisibleWaypoints, 1, 64);
+        data.deathWaypointHideDistance = clamp(data.deathWaypointHideDistance, 0.0F, 128.0F);
 
     }
 
@@ -279,6 +280,10 @@ public final class LocatorBarConfig {
         data.showDeathWaypoint = showDeathWaypoint;
     }
 
+    public static float getDeathWaypointHideDistance() {
+        return data.deathWaypointHideDistance;
+    }
+
     public static float getWaypointsScale() {
         return data.waypointsScale;
     }
@@ -432,6 +437,9 @@ public final class LocatorBarConfig {
 
         @SerializedName("showDeathWaypoint")
         private boolean showDeathWaypoint = true;
+
+        @SerializedName("deathWaypointHideDistance")
+        private float deathWaypointHideDistance = 4.0F;
 
         @SerializedName("waypointsScale")
         private float waypointsScale = 1.0F;

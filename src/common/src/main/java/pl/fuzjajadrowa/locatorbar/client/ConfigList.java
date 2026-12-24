@@ -69,8 +69,25 @@ final class ConfigList extends ContainerObjectSelectionList<ConfigList.AbstractE
     }
     *///?}
 
+    private static void renderWidget(AbstractWidget widget, GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        //? if >=26.4 {
+        /*widget.extractRenderState(guiGraphics);*/
+        //?} elif >=26.1 {
+        widget.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        //?} else {
+        /*widget.render(guiGraphics, mouseX, mouseY, partialTick);*/
+        //?}
+    }
+
     abstract class AbstractEntry extends ContainerObjectSelectionList.Entry<AbstractEntry> {
-        //? if >=26.1 {
+        //? if >=26.4 {
+        /*@Override
+        public void extractContent(GuiGraphicsExtractor guiGraphics, boolean isMouseOver) {
+            int top = this.getContentY();
+            int height = this.getContentHeight();
+            renderEntry(guiGraphics, top, height, 0, 0, 0.0F);
+        }*/
+        //?} elif >=26.1 {
         @Override
         public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean isMouseOver, float partialTick) {
             int top = this.getContentY();
@@ -138,10 +155,7 @@ final class ConfigList extends ContainerObjectSelectionList<ConfigList.AbstractE
 
             widget.setX(ConfigList.this.width / 2 + 20);
             widget.setY(top);
-            //? if >=26.1
-            widget.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
-            //? if <26.1
-            /*widget.render(guiGraphics, mouseX, mouseY, partialTick);*/
+            renderWidget(widget, guiGraphics, mouseX, mouseY, partialTick);
         }
 
         @Override
@@ -300,34 +314,22 @@ final class ConfigList extends ContainerObjectSelectionList<ConfigList.AbstractE
             int currentX = startX + 20 + 10;
             symbolBox.setX(currentX);
             symbolBox.setY(top);
-            //? if >=26.1
-            symbolBox.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
-            //? if <26.1
-            /*symbolBox.render(guiGraphics, mouseX, mouseY, partialTick);*/
+            renderWidget(symbolBox, guiGraphics, mouseX, mouseY, partialTick);
 
             currentX += 20 + 10;
             colorBox.setX(currentX);
             colorBox.setY(top);
-            //? if >=26.1
-            colorBox.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
-            //? if <26.1
-            /*colorBox.render(guiGraphics, mouseX, mouseY, partialTick);*/
+            renderWidget(colorBox, guiGraphics, mouseX, mouseY, partialTick);
 
             currentX += 50 + 10;
             visibilityButton.setX(currentX);
             visibilityButton.setY(top);
-            //? if >=26.1
-            visibilityButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
-            //? if <26.1
-            /*visibilityButton.render(guiGraphics, mouseX, mouseY, partialTick);*/
+            renderWidget(visibilityButton, guiGraphics, mouseX, mouseY, partialTick);
 
             currentX += 40 + 10;
             deleteButton.setX(currentX);
             deleteButton.setY(top);
-            //? if >=26.1
-            deleteButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
-            //? if <26.1
-            /*deleteButton.render(guiGraphics, mouseX, mouseY, partialTick);*/
+            renderWidget(deleteButton, guiGraphics, mouseX, mouseY, partialTick);
         }
 
         @Override

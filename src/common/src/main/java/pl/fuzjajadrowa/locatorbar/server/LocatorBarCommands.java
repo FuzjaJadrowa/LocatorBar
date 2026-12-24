@@ -7,6 +7,10 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+//? if >=26.4 {
+/*import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;*/
+//?}
 import net.minecraft.network.chat.Component;
 import pl.fuzjajadrowa.locatorbar.LocatorBar;
 import pl.fuzjajadrowa.locatorbar.config.LocatorBarEnums.LocatorBarStyle;
@@ -21,7 +25,9 @@ public final class LocatorBarCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("locatorbar")
-                //? if >=1.21.11 {
+                //? if >=26.4 {
+                /*.requires(source -> isMultiplayerOrLan(source) && Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)).test(source))*/
+                //?} elif >=1.21.11 {
                 .requires(source -> isMultiplayerOrLan(source) && Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(source))
                 //?} else {
                 /*.requires(source -> isMultiplayerOrLan(source) && source.hasPermission(2))

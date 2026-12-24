@@ -5,9 +5,17 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+//? if >=26.4 {
+/*import net.neoforged.neoforge.client.event.RenderHudLayerEvent;*/
+//?} else {
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+//?}
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+//? if >=26.4 {
+/*import net.neoforged.neoforge.client.gui.VanillaHudLayers;*/
+//?} else {
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+//?}
 import net.neoforged.neoforge.common.NeoForge;
 import pl.fuzjajadrowa.locatorbar.LocatorBar;
 import pl.fuzjajadrowa.locatorbar.client.LocatorBarConfigScreen;
@@ -30,11 +38,19 @@ public final class LocatorBarNeoForgeClient {
         });
     }
 
+    //? if >=26.4 {
+    /*private static void onRenderGui(RenderHudLayerEvent.Pre event) {
+        if (VanillaHudLayers.TAB_LIST.equals(event.getName())) {
+            LocatorBarHudRenderer.render(event.getGuiGraphics());
+        }
+    }*/
+    //?} else {
     private static void onRenderGui(RenderGuiLayerEvent.Pre event) {
         if (VanillaGuiLayers.TAB_LIST.equals(event.getName())) {
             LocatorBarHudRenderer.render(event.getGuiGraphics());
         }
     }
+    //?}
 
     private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         LocatorBarConfig.clearServerSettings();

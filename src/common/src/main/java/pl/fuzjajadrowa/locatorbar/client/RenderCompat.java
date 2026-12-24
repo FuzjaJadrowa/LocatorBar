@@ -6,8 +6,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-//? if >=1.21.11
-import net.minecraft.client.renderer.RenderPipelines;
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiPipeline;*/
+//?} elif >=1.21.11 {
+/*import net.minecraft.client.renderer.RenderPipelines;*/
+//?}
 import net.minecraft.resources.Identifier;
 
 final class RenderCompat {
@@ -54,7 +57,9 @@ final class RenderCompat {
             int textureWidth,
             int textureHeight
     ) {
-        //? if >=1.21.11 {
+        //? if >=26.4 {
+        /*guiGraphics.blit(GuiPipeline.TEXTURED, texture, x, y, u, v, width, height, textureWidth, textureHeight);*/
+        //?} elif >=1.21.11 {
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, textureWidth, textureHeight);
         //?} else {
         /*guiGraphics.blit(texture, x, y, u, v, width, height, textureWidth, textureHeight);*/
@@ -75,7 +80,9 @@ final class RenderCompat {
             int textureWidth,
             int textureHeight
     ) {
-        //? if >=1.21.11 {
+        //? if >=26.4 {
+        /*guiGraphics.blit(GuiPipeline.TEXTURED, texture, x, y, u, v, width, height, regionWidth, regionHeight, textureWidth, textureHeight);*/
+        //?} elif >=1.21.11 {
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, regionWidth, regionHeight, textureWidth, textureHeight);
         //?} else {
         /*guiGraphics.blit(texture, x, y, width, height, u, v, regionWidth, regionHeight, textureWidth, textureHeight);*/
@@ -97,7 +104,9 @@ final class RenderCompat {
             int textureHeight,
             int tint
     ) {
-        //? if >=1.21.11 {
+        //? if >=26.4 {
+        /*guiGraphics.blit(GuiPipeline.TEXTURED, texture, x, y, u, v, width, height, regionWidth, regionHeight, textureWidth, textureHeight, tint);*/
+        //?} elif >=1.21.11 {
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, regionWidth, regionHeight, textureWidth, textureHeight, tint);
         //?} else {
         /*float red = ((tint >> 16) & 0xFF) / 255.0F;
