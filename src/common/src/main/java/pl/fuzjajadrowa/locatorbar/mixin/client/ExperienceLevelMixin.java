@@ -56,11 +56,19 @@ public abstract class ExperienceLevelMixin {
     }
     //?} else {
     @Inject(method = "extractExperienceLevel", at = @At("HEAD"), cancellable = true)
-    private void locatorbar$hideExperienceLevel(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    //? if >=26.4 {
+    private void locatorbar$hideExperienceLevel(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
         if (ClassicExperienceBarState.shouldHideVanillaExperienceBar(Minecraft.getInstance())) {
             ci.cancel();
         }
     }
+    //?} else {
+    /*private void locatorbar$hideExperienceLevel(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        if (ClassicExperienceBarState.shouldHideVanillaExperienceBar(Minecraft.getInstance())) {
+            ci.cancel();
+        }
+    }*/
+    //?}
     //?}
     //?} elif >=26.1 {
     //? if fabric {

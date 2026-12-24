@@ -1,7 +1,6 @@
 package pl.fuzjajadrowa.locatorbar.server;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -23,6 +22,9 @@ public final class LocatorBarCommands {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        //? if >=26.4 {
+        return;
+        //?} else {
         dispatcher.register(
             Commands.literal("locatorbar")
                 //? if >=26.4 {
@@ -40,13 +42,16 @@ public final class LocatorBarCommands {
                         .then(Commands.literal("off").executes(ctx -> setStyle(ctx, LocatorBarStyle.OFF)))
                     )
                     .then(Commands.literal("showCoordinates")
-                        .then(Commands.argument("value", BoolArgumentType.bool()).executes(ctx -> setShowCoordinates(ctx)))
+                        .then(Commands.literal("true").executes(ctx -> setShowCoordinates(ctx, true)))
+                        .then(Commands.literal("false").executes(ctx -> setShowCoordinates(ctx, false)))
                     )
                     .then(Commands.literal("showDays")
-                        .then(Commands.argument("value", BoolArgumentType.bool()).executes(ctx -> setShowDays(ctx)))
+                        .then(Commands.literal("true").executes(ctx -> setShowDays(ctx, true)))
+                        .then(Commands.literal("false").executes(ctx -> setShowDays(ctx, false)))
                     )
                     .then(Commands.literal("showWorldDirections")
-                        .then(Commands.argument("value", BoolArgumentType.bool()).executes(ctx -> setShowWorldDirections(ctx)))
+                        .then(Commands.literal("true").executes(ctx -> setShowWorldDirections(ctx, true)))
+                        .then(Commands.literal("false").executes(ctx -> setShowWorldDirections(ctx, false)))
                     )
                     .then(Commands.literal("playerMarkerType")
                         .then(Commands.literal("heads").executes(ctx -> setPlayerMarkerType(ctx, PlayerMarkerType.HEADS)))
@@ -54,29 +59,31 @@ public final class LocatorBarCommands {
                         .then(Commands.literal("off").executes(ctx -> setPlayerMarkerType(ctx, PlayerMarkerType.OFF)))
                     )
                     .then(Commands.literal("maxVisiblePlayers")
-                        .then(Commands.argument("value", IntegerArgumentType.integer(1, 64)).executes(ctx -> setMaxVisiblePlayers(ctx)))
+                        .then(Commands.argument("value", IntegerArgumentType.integer()).executes(ctx -> setMaxVisiblePlayers(ctx)))
                     )
                     .then(Commands.literal("playerMarkerFadeStartDistance")
-                        .then(Commands.argument("value", FloatArgumentType.floatArg(0.0F, LocatorBarServerConfig.INFINITE_PLAYER_HEAD_DISTANCE)).executes(ctx -> setPlayerMarkerFadeStartDistance(ctx)))
+                        .then(Commands.argument("value", FloatArgumentType.floatArg()).executes(ctx -> setPlayerMarkerFadeStartDistance(ctx)))
                     )
                     .then(Commands.literal("playerMarkerFadeToMinDistance")
-                        .then(Commands.argument("value", FloatArgumentType.floatArg(0.0F, LocatorBarServerConfig.INFINITE_PLAYER_HEAD_DISTANCE)).executes(ctx -> setPlayerMarkerFadeToMinDistance(ctx)))
+                        .then(Commands.argument("value", FloatArgumentType.floatArg()).executes(ctx -> setPlayerMarkerFadeToMinDistance(ctx)))
                     )
                     .then(Commands.literal("playerMarkerHideDistance")
                         .then(Commands.literal("inf").executes(ctx -> setPlayerMarkerHideDistanceInf(ctx)))
-                        .then(Commands.argument("value", FloatArgumentType.floatArg(0.0F, LocatorBarServerConfig.INFINITE_PLAYER_HEAD_DISTANCE)).executes(ctx -> setPlayerMarkerHideDistance(ctx)))
+                        .then(Commands.argument("value", FloatArgumentType.floatArg()).executes(ctx -> setPlayerMarkerHideDistance(ctx)))
                     )
                     .then(Commands.literal("playerMarkerMinAlphaPercent")
-                        .then(Commands.argument("value", FloatArgumentType.floatArg(0.0F, 100.0F)).executes(ctx -> setPlayerMarkerMinAlphaPercent(ctx)))
+                        .then(Commands.argument("value", FloatArgumentType.floatArg()).executes(ctx -> setPlayerMarkerMinAlphaPercent(ctx)))
                     )
                     .then(Commands.literal("showWaypoints")
-                        .then(Commands.argument("value", BoolArgumentType.bool()).executes(ctx -> setShowWaypoints(ctx)))
+                        .then(Commands.literal("true").executes(ctx -> setShowWaypoints(ctx, true)))
+                        .then(Commands.literal("false").executes(ctx -> setShowWaypoints(ctx, false)))
                     )
                     .then(Commands.literal("maxVisibleWaypoints")
-                        .then(Commands.argument("value", IntegerArgumentType.integer(1, 64)).executes(ctx -> setMaxVisibleWaypoints(ctx)))
+                        .then(Commands.argument("value", IntegerArgumentType.integer()).executes(ctx -> setMaxVisibleWaypoints(ctx)))
                     )
                     .then(Commands.literal("showDeathWaypoint")
-                        .then(Commands.argument("value", BoolArgumentType.bool()).executes(ctx -> setShowDeathWaypoint(ctx)))
+                        .then(Commands.literal("true").executes(ctx -> setShowDeathWaypoint(ctx, true)))
+                        .then(Commands.literal("false").executes(ctx -> setShowDeathWaypoint(ctx, false)))
                     )
                 )
                 .then(Commands.literal("help")
@@ -96,6 +103,7 @@ public final class LocatorBarCommands {
                     .then(Commands.literal("showDeathWaypoint").executes(ctx -> showHelp(ctx, "showDeathWaypoint")))
                 )
         );
+        //?}
     }
 
     private static void updateSettings(CommandContext<CommandSourceStack> ctx, ServerSettings newSettings, String option, Object value) {
@@ -219,24 +227,21 @@ public final class LocatorBarCommands {
         return 1;
     }
 
-    private static int setShowCoordinates(CommandContext<CommandSourceStack> ctx) {
-        boolean val = BoolArgumentType.getBool(ctx, "value");
+    private static int setShowCoordinates(CommandContext<CommandSourceStack> ctx, boolean val) {
         ServerSettings settings = settingsForUpdate();
         ServerSettings newSettings = settings.update(builder -> builder.showCoordinates = val);
         updateSettings(ctx, newSettings, "showCoordinates", val);
         return 1;
     }
 
-    private static int setShowDays(CommandContext<CommandSourceStack> ctx) {
-        boolean val = BoolArgumentType.getBool(ctx, "value");
+    private static int setShowDays(CommandContext<CommandSourceStack> ctx, boolean val) {
         ServerSettings settings = settingsForUpdate();
         ServerSettings newSettings = settings.update(builder -> builder.showDays = val);
         updateSettings(ctx, newSettings, "showDays", val);
         return 1;
     }
 
-    private static int setShowWorldDirections(CommandContext<CommandSourceStack> ctx) {
-        boolean val = BoolArgumentType.getBool(ctx, "value");
+    private static int setShowWorldDirections(CommandContext<CommandSourceStack> ctx, boolean val) {
         ServerSettings settings = settingsForUpdate();
         ServerSettings newSettings = settings.update(builder -> builder.showWorldDirections = val);
         updateSettings(ctx, newSettings, "showWorldDirections", val);
@@ -297,8 +302,7 @@ public final class LocatorBarCommands {
         return 1;
     }
 
-    private static int setShowWaypoints(CommandContext<CommandSourceStack> ctx) {
-        boolean val = BoolArgumentType.getBool(ctx, "value");
+    private static int setShowWaypoints(CommandContext<CommandSourceStack> ctx, boolean val) {
         ServerSettings settings = settingsForUpdate();
         ServerSettings newSettings = settings.update(builder -> builder.showWaypoints = val);
         updateSettings(ctx, newSettings, "showWaypoints", val);
@@ -313,8 +317,7 @@ public final class LocatorBarCommands {
         return 1;
     }
 
-    private static int setShowDeathWaypoint(CommandContext<CommandSourceStack> ctx) {
-        boolean val = BoolArgumentType.getBool(ctx, "value");
+    private static int setShowDeathWaypoint(CommandContext<CommandSourceStack> ctx, boolean val) {
         ServerSettings settings = settingsForUpdate();
         ServerSettings newSettings = settings.update(builder -> builder.showDeathWaypoint = val);
         updateSettings(ctx, newSettings, "showDeathWaypoint", val);

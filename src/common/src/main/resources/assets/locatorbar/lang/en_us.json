@@ -1,5 +1,6 @@
 {
   "locatorbar.options.button": "Locator Bar...",
+  "key.locatorbar.open_config": "Open Locator Bar Configuration",
   "locatorbar.option.on": "On",
   "locatorbar.option.off": "Off",
 

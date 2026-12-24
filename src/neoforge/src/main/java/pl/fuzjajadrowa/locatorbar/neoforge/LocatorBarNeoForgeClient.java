@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 //? if >=26.4 {
 /*import net.neoforged.neoforge.client.event.RenderHudLayerEvent;*/
@@ -25,6 +26,7 @@ import pl.fuzjajadrowa.locatorbar.config.LocatorBarConfig;
 import pl.fuzjajadrowa.locatorbar.network.UnlinkWaypointPayload;
 
 @Mod(value = LocatorBar.MOD_ID, dist = Dist.CLIENT)
+@EventBusSubscriber(modid = LocatorBar.MOD_ID, value = Dist.CLIENT)
 public final class LocatorBarNeoForgeClient {
     public LocatorBarNeoForgeClient(ModContainer modContainer) {
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, (container, parentScreen) -> new LocatorBarConfigScreen(parentScreen));
@@ -36,6 +38,11 @@ public final class LocatorBarNeoForgeClient {
                 connection.send(new UnlinkWaypointPayload(waypointId));
             }
         });
+    }
+
+    @net.neoforged.bus.api.SubscribeEvent
+    private static void registerKeyMappings(net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event) {
+        event.register(pl.fuzjajadrowa.locatorbar.client.LocatorBarKeybinds.OPEN_CONFIG);
     }
 
     //? if >=26.4 {

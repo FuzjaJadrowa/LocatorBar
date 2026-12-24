@@ -12,5 +12,6 @@ public abstract class MinecraftTickMixin {
     @Inject(method = "tick", at = @At("TAIL"))
     private void locatorbar$refreshInventory(CallbackInfo ci) {
         ClientWaypointInventory.tick(Minecraft.getInstance().player);
+        pl.fuzjajadrowa.locatorbar.client.LocatorBarKeybinds.tick();
     }
 }
