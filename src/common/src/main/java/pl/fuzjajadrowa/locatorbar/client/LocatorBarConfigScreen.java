@@ -169,12 +169,12 @@ public final class LocatorBarConfigScreen extends Screen {
     }
 
     //? if >=26.4 {
-    /*@Override
+    @Override
     public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.extractRenderState(guiGraphics);
 
         renderHeader(guiGraphics);
-    }*/
+    }
     //?} elif >=26.1 {
     @Override
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
@@ -219,7 +219,9 @@ public final class LocatorBarConfigScreen extends Screen {
     @Override
     public void onClose() {
         if (this.minecraft != null) {
-            //? if >=26.2 {
+            //? if >=26.4 {
+            this.minecraft.gui.setScreen(parent);
+            //?} elif >=26.2 {
             this.minecraft.setScreenAndShow(parent);
             //?} else {
             /*this.minecraft.setScreen(parent);

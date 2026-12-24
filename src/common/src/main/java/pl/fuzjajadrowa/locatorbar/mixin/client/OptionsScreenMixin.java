@@ -32,7 +32,9 @@ public abstract class OptionsScreenMixin extends Screen {
         this.locatorbar$button = addRenderableWidget(
                 Button.builder(Component.translatable("locatorbar.options.button"), button -> {
                     if (this.minecraft != null) {
-                        //? if >=26.2 {
+                        //? if >=26.4 {
+                        this.minecraft.gui.setScreen(new LocatorBarConfigScreen(this));
+                        //?} elif >=26.2 {
                         this.minecraft.setScreenAndShow(new LocatorBarConfigScreen(this));
                         //?} else {
                         /*this.minecraft.setScreen(new LocatorBarConfigScreen(this));

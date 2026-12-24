@@ -21,7 +21,11 @@ public final class LocatorBarKeybinds {
     public static void tick() {
         Minecraft minecraft = Minecraft.getInstance();
         while (OPEN_CONFIG.consumeClick()) {
-            //? if >=26.2 {
+            //? if >=26.4 {
+            if (minecraft.player != null) {
+                minecraft.gui.setScreen(new LocatorBarConfigScreen(null));
+            }
+            //?} elif >=26.2 {
             if (minecraft.player != null) {
                 minecraft.setScreenAndShow(new LocatorBarConfigScreen(null));
             }
