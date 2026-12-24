@@ -1,8 +1,14 @@
 package pl.fuzjajadrowa.locatorbar.server;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.ArgumentType;
+//? if >=26.4 {
+/*import net.minecraft.commands.arguments.FloatArgument;
+import net.minecraft.commands.arguments.IntegerArgument;*/
+//?} else {
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+//?}
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -22,13 +28,10 @@ public final class LocatorBarCommands {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        //? if >=26.4 {
-        return;
-        //?} else {
         dispatcher.register(
             Commands.literal("locatorbar")
                 //? if >=26.4 {
-                /*.requires(source -> isMultiplayerOrLan(source) && Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)).test(source))*/
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 //?} elif >=1.21.11 {
                 .requires(source -> isMultiplayerOrLan(source) && Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(source))
                 //?} else {
@@ -59,27 +62,27 @@ public final class LocatorBarCommands {
                         .then(Commands.literal("off").executes(ctx -> setPlayerMarkerType(ctx, PlayerMarkerType.OFF)))
                     )
                     .then(Commands.literal("maxVisiblePlayers")
-                        .then(Commands.argument("value", IntegerArgumentType.integer()).executes(ctx -> setMaxVisiblePlayers(ctx)))
+                        .then(Commands.argument("value", integerArgument(1, 64)).executes(ctx -> setMaxVisiblePlayers(ctx)))
                     )
                     .then(Commands.literal("playerMarkerFadeStartDistance")
-                        .then(Commands.argument("value", FloatArgumentType.floatArg()).executes(ctx -> setPlayerMarkerFadeStartDistance(ctx)))
+                        .then(Commands.argument("value", floatArgument(0.0F, LocatorBarServerConfig.INFINITE_PLAYER_HEAD_DISTANCE)).executes(ctx -> setPlayerMarkerFadeStartDistance(ctx)))
                     )
                     .then(Commands.literal("playerMarkerFadeToMinDistance")
-                        .then(Commands.argument("value", FloatArgumentType.floatArg()).executes(ctx -> setPlayerMarkerFadeToMinDistance(ctx)))
+                        .then(Commands.argument("value", floatArgument(0.0F, LocatorBarServerConfig.INFINITE_PLAYER_HEAD_DISTANCE)).executes(ctx -> setPlayerMarkerFadeToMinDistance(ctx)))
                     )
                     .then(Commands.literal("playerMarkerHideDistance")
                         .then(Commands.literal("inf").executes(ctx -> setPlayerMarkerHideDistanceInf(ctx)))
-                        .then(Commands.argument("value", FloatArgumentType.floatArg()).executes(ctx -> setPlayerMarkerHideDistance(ctx)))
+                        .then(Commands.argument("value", floatArgument(0.0F, LocatorBarServerConfig.INFINITE_PLAYER_HEAD_DISTANCE)).executes(ctx -> setPlayerMarkerHideDistance(ctx)))
                     )
                     .then(Commands.literal("playerMarkerMinAlphaPercent")
-                        .then(Commands.argument("value", FloatArgumentType.floatArg()).executes(ctx -> setPlayerMarkerMinAlphaPercent(ctx)))
+                        .then(Commands.argument("value", floatArgument(0.0F, 100.0F)).executes(ctx -> setPlayerMarkerMinAlphaPercent(ctx)))
                     )
                     .then(Commands.literal("showWaypoints")
                         .then(Commands.literal("true").executes(ctx -> setShowWaypoints(ctx, true)))
                         .then(Commands.literal("false").executes(ctx -> setShowWaypoints(ctx, false)))
                     )
                     .then(Commands.literal("maxVisibleWaypoints")
-                        .then(Commands.argument("value", IntegerArgumentType.integer()).executes(ctx -> setMaxVisibleWaypoints(ctx)))
+                        .then(Commands.argument("value", integerArgument(1, 64)).executes(ctx -> setMaxVisibleWaypoints(ctx)))
                     )
                     .then(Commands.literal("showDeathWaypoint")
                         .then(Commands.literal("true").executes(ctx -> setShowDeathWaypoint(ctx, true)))
@@ -103,6 +106,37 @@ public final class LocatorBarCommands {
                     .then(Commands.literal("showDeathWaypoint").executes(ctx -> showHelp(ctx, "showDeathWaypoint")))
                 )
         );
+    }
+
+    private static ArgumentType<Integer> integerArgument(int min, int max) {
+        //? if >=26.4 {
+        /*return IntegerArgument.integer(min, max);*/
+        //?} else {
+        return IntegerArgumentType.integer(min, max);
+        //?}
+    }
+
+    private static ArgumentType<Float> floatArgument(float min, float max) {
+        //? if >=26.4 {
+        /*return FloatArgument.floatArg(min, max);*/
+        //?} else {
+        return FloatArgumentType.floatArg(min, max);
+        //?}
+    }
+
+    private static int getInteger(CommandContext<CommandSourceStack> ctx) {
+        //? if >=26.4 {
+        /*return IntegerArgument.getInteger(ctx, "value");*/
+        //?} else {
+        return IntegerArgumentType.getInteger(ctx, "value");
+        //?}
+    }
+
+    private static float getFloat(CommandContext<CommandSourceStack> ctx) {
+        //? if >=26.4 {
+        /*return FloatArgument.getFloat(ctx, "value");*/
+        //?} else {
+        return FloatArgumentType.getFloat(ctx, "value");
         //?}
     }
 
@@ -256,7 +290,7 @@ public final class LocatorBarCommands {
     }
 
     private static int setMaxVisiblePlayers(CommandContext<CommandSourceStack> ctx) {
-        int val = IntegerArgumentType.getInteger(ctx, "value");
+        int val = getInteger(ctx);
         ServerSettings settings = settingsForUpdate();
         ServerSettings newSettings = settings.update(builder -> builder.maxVisiblePlayers = val);
         updateSettings(ctx, newSettings, "maxVisiblePlayers", val);
@@ -264,7 +298,7 @@ public final class LocatorBarCommands {
     }
 
     private static int setPlayerMarkerFadeStartDistance(CommandContext<CommandSourceStack> ctx) {
-        float val = FloatArgumentType.getFloat(ctx, "value");
+        float val = getFloat(ctx);
         ServerSettings settings = settingsForUpdate();
         ServerSettings newSettings = settings.update(builder -> builder.playerMarkerFadeStartDistance = val);
         updateSettings(ctx, newSettings, "playerMarkerFadeStartDistance", newSettings.playerMarkerFadeStartDistance());
@@ -272,7 +306,7 @@ public final class LocatorBarCommands {
     }
 
     private static int setPlayerMarkerFadeToMinDistance(CommandContext<CommandSourceStack> ctx) {
-        float val = FloatArgumentType.getFloat(ctx, "value");
+        float val = getFloat(ctx);
         ServerSettings settings = settingsForUpdate();
         ServerSettings newSettings = settings.update(builder -> builder.playerMarkerFadeToMinDistance = val);
         updateSettings(ctx, newSettings, "playerMarkerFadeToMinDistance", newSettings.playerMarkerFadeToMinDistance());
@@ -280,7 +314,7 @@ public final class LocatorBarCommands {
     }
 
     private static int setPlayerMarkerHideDistance(CommandContext<CommandSourceStack> ctx) {
-        float val = FloatArgumentType.getFloat(ctx, "value");
+        float val = getFloat(ctx);
         ServerSettings settings = settingsForUpdate();
         ServerSettings newSettings = settings.update(builder -> builder.playerMarkerHideDistance = val);
         updateSettings(ctx, newSettings, "playerMarkerHideDistance", newSettings.playerMarkerHideDistance());
@@ -295,7 +329,7 @@ public final class LocatorBarCommands {
     }
 
     private static int setPlayerMarkerMinAlphaPercent(CommandContext<CommandSourceStack> ctx) {
-        float val = FloatArgumentType.getFloat(ctx, "value");
+        float val = getFloat(ctx);
         ServerSettings settings = settingsForUpdate();
         ServerSettings newSettings = settings.update(builder -> builder.playerMarkerMinAlphaPercent = val);
         updateSettings(ctx, newSettings, "playerMarkerMinAlphaPercent", newSettings.playerMarkerMinAlphaPercent());
@@ -310,7 +344,7 @@ public final class LocatorBarCommands {
     }
 
     private static int setMaxVisibleWaypoints(CommandContext<CommandSourceStack> ctx) {
-        int val = IntegerArgumentType.getInteger(ctx, "value");
+        int val = getInteger(ctx);
         ServerSettings settings = settingsForUpdate();
         ServerSettings newSettings = settings.update(builder -> builder.maxVisibleWaypoints = val);
         updateSettings(ctx, newSettings, "maxVisibleWaypoints", val);
