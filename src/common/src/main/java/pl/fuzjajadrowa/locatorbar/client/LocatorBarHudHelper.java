@@ -35,11 +35,8 @@ public final class LocatorBarHudHelper {
                 GlobalPos lastDeath = localPlayer.getLastDeathLocation().orElse(null);
                 if (lastDeath != null && lastDeath.dimension().equals(localPlayer.level().dimension())) {
                     double dx = lastDeath.pos().getX() + 0.5D - camera.x();
-                    double dy = lastDeath.pos().getY() + 0.5D - camera.y();
                     double dz = lastDeath.pos().getZ() + 0.5D - camera.z();
-                    float hideDistance = LocatorBarConfig.getDeathWaypointHideDistance();
-                    double distanceSquared = dx * dx + dy * dy + dz * dz;
-                    if (distanceSquared > hideDistance * hideDistance && dx * dx + dz * dz >= 1.0E-6D) {
+                    if (dx * dx + dz * dz >= 1.0E-6D) {
                         float directionYaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
                         markers.add(new WaypointMarker(
                                 DEATH_WAYPOINT_ID,
