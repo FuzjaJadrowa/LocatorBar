@@ -1,5 +1,6 @@
 package pl.fuzjajadrowa.locatorbar.client;
 
+import net.minecraft.core.GlobalPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import pl.fuzjajadrowa.locatorbar.LocatorBar;
@@ -19,6 +20,8 @@ public final class ClientWaypointInventory {
     private static Object level;
     private static List<CompassWaypoint> waypoints = List.of();
     private static boolean recoveryCompass;
+    private static GlobalPos recoveryCompassTarget;
+    private static boolean recoveryCompassTargetLookupSupported;
     private static final Set<UUID> unlinkedIds = new HashSet<>();
 
     private ClientWaypointInventory() {}
@@ -29,12 +32,16 @@ public final class ClientWaypointInventory {
             level = null;
             waypoints = List.of();
             recoveryCompass = false;
+            recoveryCompassTarget = null;
+            recoveryCompassTargetLookupSupported = false;
             unlinkedIds.clear();
             return;
         }
         owner = player;
         level = player.level();
         recoveryCompass = false;
+        recoveryCompassTarget = null;
+        recoveryCompassTargetLookupSupported = false;
         if (!LocatorBarConfig.isEnabled() || !LocatorBarConfig.isShowWaypoints()) {
             waypoints = List.of();
             return;
@@ -45,6 +52,13 @@ public final class ClientWaypointInventory {
                 stack -> {
                     if (stack.is(Items.RECOVERY_COMPASS)) {
                         recoveryCompass = true;
+                        RecoveryCompassTarget.Lookup target = RecoveryCompassTarget.read(stack, player);
+                        if (target.supported()) {
+                            recoveryCompassTargetLookupSupported = true;
+                            if (recoveryCompassTarget == null) {
+                                recoveryCompassTarget = target.pos();
+                            }
+                        }
                     }
                     CompassWaypoint compass = WaypointData.readCompass(stack);
                     if (compass != null && !unlinkedIds.contains(compass.id())) {
@@ -90,5 +104,12 @@ public final class ClientWaypointInventory {
 
     static boolean hasRecoveryCompass(Player player) {
         return owner == player && level == player.level() && recoveryCompass;
+    }
+
+    static RecoveryCompassTarget.Lookup recoveryCompassTarget(Player player) {
+        if (owner != player || level != player.level() || !recoveryCompass) {
+            return new RecoveryCompassTarget.Lookup(false, null);
+        }
+        return new RecoveryCompassTarget.Lookup(recoveryCompassTargetLookupSupported, recoveryCompassTarget);
     }
 }

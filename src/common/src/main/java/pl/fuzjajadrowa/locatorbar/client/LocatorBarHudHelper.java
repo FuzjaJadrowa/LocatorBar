@@ -32,7 +32,10 @@ public final class LocatorBarHudHelper {
 
         if (LocatorBarConfig.isShowDeathWaypoint()) {
             if (hasRecoveryCompass(localPlayer)) {
-                GlobalPos lastDeath = localPlayer.getLastDeathLocation().orElse(null);
+                RecoveryCompassTarget.Lookup compassTarget = ClientWaypointInventory.recoveryCompassTarget(localPlayer);
+                GlobalPos lastDeath = compassTarget.supported()
+                        ? compassTarget.pos()
+                        : localPlayer.getLastDeathLocation().orElse(null);
                 if (lastDeath != null && lastDeath.dimension().equals(localPlayer.level().dimension())) {
                     double dx = lastDeath.pos().getX() + 0.5D - camera.x();
                     double dz = lastDeath.pos().getZ() + 0.5D - camera.z();
